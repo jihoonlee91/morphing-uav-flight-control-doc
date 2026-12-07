@@ -204,10 +204,10 @@
 	\begin{equation}
 		\begin{aligned}
 			&\mathrm{minimize} \hspace{1em} J\\
-			&\mathrm{s.t} \hspace{1em} \dot{x}=Ax(t)+Bu(t),\ x(0)=x_0
+			&\mathrm{s.t.} \hspace{1em} \dot{x}=Ax(t)+Bu(t),\ x(0)=x_0
 		\end{aligned}
 	\end{equation}
-	정상상태를 고려하면, 최적 제어 문제는 다음과 같은 algebraic Ricatti equation으로 표현할 수 있다.
+	정상상태를 고려하면, 최적 제어 문제는 다음과 같은 algebraic Riccati equation으로 표현할 수 있다.
 	\begin{equation}
 		PA+A^TP-PBR^{-1}B^TP+Q=0
 	\end{equation}
@@ -216,7 +216,7 @@
 		PS+S^TP=-Q-K^TRK
 	\end{equation}
 	여기서 $S=A-BK$이고, 방정식을 풀어 $P$와 제어이득 $K$를 차례로 계산할 수 있다.
-	결과적으로 따라서 다음과 같은 형태의 최적 제어입력을 도출할 수 있다.
+	결과적으로 다음과 같은 형태의 최적 제어입력을 도출할 수 있다.
 	\begin{equation}
 		u(t)=-Kx(t)=-R^{-1}B^TPx(t)
 	\end{equation}
