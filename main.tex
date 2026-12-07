@@ -104,12 +104,12 @@
 	모핑 항공기에 작용하는 공기역학적 힘과 모멘트는 모핑 항공기의 자세 및 형상에 영향을 받는다.
 	공력은 동체와 동체 주변 공기 흐름의 상대운동에 의해 발생하므로 동체 좌표계보다는 바람 좌표계에서 다음과 같이 표현하는 것이 일반적이다.
 	\begin{align}
-		D =& \bar{q}SC_D \\
-		C =& \bar{q}SC_C \\
-		L =& \bar{q}SC_L \\
-		l_w =& \bar{q}SbC_l \\
-		m_w =& \bar{q}S\bar{c}C_m \\
-		n_w =& \bar{q}SbC_n
+		D &= \bar{q}SC_D \\
+		C &= \bar{q}SC_C \\
+		L &= \bar{q}SC_L \\
+		l_w &= \bar{q}SbC_l \\
+		m_w &= \bar{q}S\bar{c}C_m \\
+		n_w &= \bar{q}SbC_n
 	\end{align}
 	여기서 $D$, $C$, $L$은 각각 항력, 측력, 양력을, $l$, $m$, $n$은 롤축, 피치축, 요축 모멘트를, $\bar{q}$는 동압을, $S$, $b$, $\bar{c}$는 각각 주익의 면적, 스팬 길이, 코드 길이를 나타낸다.
 	위 식의 무차원 공기역학 계수들은 일반적으로 해석적 기법, 전산유체역학, 풍동시험, 비행시험 등을 통해 얻어지는데, 완전한 모델링을 위해서는 이러한 기법들을 다양한 비행조건(고도, 마하수 등)과 받음각 및 옆미끄럼각을 가지는 경우에 대해 폭넓게 적용해야 한다.
@@ -124,19 +124,19 @@
 	\end{equation}
 	6자유도 운동방정식은 동체 좌표계에서 다음과 같이 나타낼 수 있다 \cite{stevens2015aircraft}.
 	\begin{align}
-		\dot{U} =& RV-QW-g_D\sin\theta+(X_A+X_T)/\text{m} \\
-		\dot{V} =& -RU+PW-g_D\sin\phi+(Y_A+Y_T)/\text{m} \\
-		\dot{W} =& QU-PV+g_D\cos\phi\cos\theta+(Z_A+Z_T)/\text{m} \\
-		\dot{\phi} =& P+\tan\theta(Q\sin\phi+R\cos\phi) \\
-		\dot{\theta} =& Q\cos\phi-R\sin\phi \\
-		\dot{\psi} =& (Q\sin\phi+R\cos\phi)/\cos\theta \\
-		\Gamma\dot{P} =& J_{xz}[J_x-J_y+J_z]PQ-[J_z(J_z-J_y)+J_{xz}^2]QR+J_zl+J_{xz}n \\
-		J_y\dot{Q} =& (J_z-J_x)PR-J_{xz}(P^2-R^2)+m \\
-		\Gamma\dot{R} =& [(J_x-J_y)J_x+J_{xz}^2]PQ-J_{xz}[J_x-J_y+J_z]QR+J_{xz}l+J_xn \\ 
+		\dot{U} &= RV-QW-g_D\sin\theta+(X_A+X_T)/\text{m} \\
+		\dot{V} &= -RU+PW-g_D\sin\phi+(Y_A+Y_T)/\text{m} \\
+		\dot{W} &= QU-PV+g_D\cos\phi\cos\theta+(Z_A+Z_T)/\text{m} \\
+		\dot{\phi} &= P+\tan\theta(Q\sin\phi+R\cos\phi) \\
+		\dot{\theta} &= Q\cos\phi-R\sin\phi \\
+		\dot{\psi} &= (Q\sin\phi+R\cos\phi)/\cos\theta \\
+		\Gamma\dot{P} &= J_{xz}[J_x-J_y+J_z]PQ-[J_z(J_z-J_y)+J_{xz}^2]QR+J_zl+J_{xz}n \\
+		J_y\dot{Q} &= (J_z-J_x)PR-J_{xz}(P^2-R^2)+m \\
+		\Gamma\dot{R} &= [(J_x-J_y)J_x+J_{xz}^2]PQ-J_{xz}[J_x-J_y+J_z]QR+J_{xz}l+J_xn \\ 
 		& \cdot \Gamma = J_xJ_z-J_{xz}^2 \nonumber \\ 
-		\dot{p}_N =& Uc\theta c\psi+V(-c\phi s\psi+s\phi s\theta c\psi)+W(s\phi s\psi+c\phi s\theta c\psi) \\
-		\dot{p}_E =& Uc\theta s\psi+V(c\phi c\psi+s\phi s\theta s\psi)+W(-s\phi c\psi+c\phi s\theta s\psi) \\
-		\dot{p}_D =& -Us\theta+Vs\phi c\theta+Wc\phi c\theta
+		\dot{p}_N &= Uc\theta c\psi+V(-c\phi s\psi+s\phi s\theta c\psi)+W(s\phi s\psi+c\phi s\theta c\psi) \\
+		\dot{p}_E &= Uc\theta s\psi+V(c\phi c\psi+s\phi s\theta s\psi)+W(-s\phi c\psi+c\phi s\theta s\psi) \\
+		\dot{p}_D &= -Us\theta+Vs\phi c\theta+Wc\phi c\theta
 	\end{align}
 	여기서 $U$, $V$, $W$는 속도의 동체 좌표계 성분, $\phi$, $\theta$, $\psi$는 자세의 3-2-1 오일러 각, $P$, $Q$, $R$은 각속도의 동체 좌표계 성분, $p_N$, $p_E$, $p_D$는 위치의 NED 좌표계 성분, $X_A$, $Y_A$, $Z_A$는 공력의 동체 좌표계 성분, $X_T$, $Y_T$, $Z_T$는 추력의 동체 좌표계 성분, $\text{m}$은 질량, $g_D$는 중력가속도의 local down 방향 성분, $J_x$, $J_y$, $J_z$, $J_{xz}$는 동체 좌표계에 대해 정의된 inertia matrix의 성분이다. 이때, 비대칭 모핑으로 인해 좌우 대칭이 깨질 경우 $J_{xy}$ 성분의 크기가 무시할 수 없을 정도로 커질 수 있다.
 	
@@ -145,10 +145,10 @@
 	정상 수평비행 상태에 대해 수치적 선형화를 수행하면 종방향과 횡방향 운동을 분리해서 다룰 수 있다.
 	종방향 상태변수 벡터와 제어입력 벡터는 다음과 같이 정의된다.
 	\begin{align}
-		x_{lon} =& \begin{bmatrix}
+		x_{lon} &= \begin{bmatrix}
 			\alpha && q && V_T && \theta
 		\end{bmatrix}^T \\
-		u_{lon} =& \begin{bmatrix}
+		u_{lon} &= \begin{bmatrix}
 			\delta_e && \delta_t
 		\end{bmatrix}^T
 	\end{align}
@@ -159,10 +159,10 @@
 	이때 종방향 계수 행렬들은 수치적으로 얻어진다.
 	횡방향 상태변수 벡터와 제어입력 벡터는 다음과 같이 정의된다.
 	\begin{align}
-		x_{lat} =& \begin{bmatrix}
+		x_{lat} &= \begin{bmatrix}
 			\beta && \phi && p && r
 		\end{bmatrix}^T \\
-		u_{lat} =& \begin{bmatrix}
+		u_{lat} &= \begin{bmatrix}
 			\delta_a && \delta_r
 		\end{bmatrix}^T
 	\end{align}
@@ -224,8 +224,8 @@
 	\section{Application to Morphing Aircraft}
 	
 	LQR 기법의 성능을 검증하기 위해 가변스팬 모핑 항공기의 자세제어 시뮬레이션을 수행하였다.
-	먼저 최소스팬 모델에 대해 설계된 제어기를 이용해 최소스팬 상태의 모핑 항공기의 피치업 기동을 수행하였으며, Fig. \ref{fig:pitching}에서와 같이 피치각 10도 계단 명령을 잘 추종하는 것을 볼 수 있다.
-	다음으로 최소스팬 모델에 대해 설계된 제어기를 이용해 최대스팬 상태의 모핑 항공기의 롤링 기동을 수행하였으며, Fig. \ref{fig:rolling}에서와 같이 롤각 20도 계단 명령을 잘 추종하는 것을 볼 수 있다.
+	먼저 최소스팬 모델에 대해 설계된 제어기를 이용해 최소스팬 상태의 모핑 항공기의 피치업 기동을 수행하였으며, Fig.~\ref{fig:pitching}에서와 같이 피치각 10도 계단 명령을 잘 추종하는 것을 볼 수 있다.
+	다음으로 최소스팬 모델에 대해 설계된 제어기를 이용해 최대스팬 상태의 모핑 항공기의 롤링 기동을 수행하였으며, Fig.~\ref{fig:rolling}에서와 같이 롤각 20도 계단 명령을 잘 추종하는 것을 볼 수 있다.
 	
 	\begin{figure}[h]
 		\centering
@@ -392,8 +392,8 @@
 	보다 구체적인 수식은 \cite{Wang2000}을 참조한다. 더 나아가 종방향운동뿐 아니라 일반적인 항공기의 6자유도 운동방정식에 time scale 분리를 적용한 비선형 동적 모델역변환 제어기법에 대한 내용은 \cite{Snell1992}을 참고한다. \par
 	
 	NDI 기반 제어시스템의 성능을 검증하기 위해 가변스팬 모핑 항공기에 대해 수치 시뮬레이션을 수행하였다.
-	먼저 Fig. \ref{fig:highgturn_trj}, \ref{fig:highgturn1}, \ref{fig:highgturn2}에서는 최소스팬 상태에서는 모핑 항공기가 실속에 빠지지만 비행 중에 적절히 형상을 변형하는 경우 실속에 빠지는 것을 막을 수 있음을 확인할 수 있다.
-	다음으로 Fig. \ref{fig:pushover_trj}, \ref{fig:pushover}에서 최소 및 최대스팬 상태의 모핑 항공기에 대해 설계된 제어기가 잘 작동함을 확인할 수 있다.
+	먼저 Fig.~\ref{fig:highgturn_trj}, \ref{fig:highgturn1}, \ref{fig:highgturn2}에서는 최소스팬 상태에서는 모핑 항공기가 실속에 빠지지만 비행 중에 적절히 형상을 변형하는 경우 실속에 빠지는 것을 막을 수 있음을 확인할 수 있다.
+	다음으로 Fig.~\ref{fig:pushover_trj}, \ref{fig:pushover}에서 최소 및 최대스팬 상태의 모핑 항공기에 대해 설계된 제어기가 잘 작동함을 확인할 수 있다.
 	
 	\begin{figure}[!h]
 		\centering
@@ -434,7 +434,7 @@
 	
 	\appendix
 	
-	\chapter{MATLAB Code - LQR}
+	\chapter{MATLAB Code -- LQR}
 	
 	\begin{table}[h]
 		\centering
@@ -487,7 +487,7 @@
 		delr_c = u_lat(2);
 	\end{lstlisting}
 	
-	\chapter{MATLAB Code - NDI}
+	\chapter{MATLAB Code -- NDI}
 	
 	\begin{table}[h]
 		\centering
