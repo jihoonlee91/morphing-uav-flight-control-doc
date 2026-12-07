@@ -462,13 +462,18 @@
 			\verb+phi+ & Roll angle (rad) \\
 			\verb+p+ & Roll rate (rad/s) \\
 			\verb+r+ & Yaw rate (rad/s) \\
-			\verb+A_lon+ & 4$\times$4 longitudinal system matrix \\
-			\verb+B_lon+ & 4$\times$2 longitudinal input matrix \\
-			\verb+Q_lon+ & 4$\times$4 longitudinal state weighting matrix \\
+			\verb+eta+ & Morphing parameter \\
+			\verb+x_lon_trim,x_lat_trim+ & Trim states (4$\times$1) \\
+			\verb+u_lon_trim,u_lat_trim+ & Trim inputs (2$\times$1) \\
+			\verb+int_err_lon+ & Integrated errors of $V_T$ and $\theta$ (2$\times$1) \\
+			\verb+int_err_lat+ & Integrated errors of $\beta$ and $\phi$ (2$\times$1) \\
+			\verb+A_lon_aug+ & 6$\times$6 augmented longitudinal system matrix \\
+			\verb+B_lon_aug+ & 6$\times$2 augmented longitudinal input matrix \\
+			\verb+Q_lon+ & 6$\times$6 longitudinal state weighting matrix \\
 			\verb+R_lon+ & 2$\times$2 longitudinal input weighting matrix \\
-			\verb+A_lat+ & 4$\times$4 lateral system matrix \\
-			\verb+B_lat+ & 4$\times$2 lateral input matrix \\
-			\verb+Q_lat+ & 4$\times$4 lateral state weighting matrix \\
+			\verb+A_lat_aug+ & 6$\times$6 augmented lateral system matrix \\
+			\verb+B_lat_aug+ & 6$\times$2 augmented lateral input matrix \\
+			\verb+Q_lat+ & 6$\times$6 lateral state weighting matrix \\
 			\verb+R_lat+ & 2$\times$2 lateral input weighting matrix \\
 			\bottomrule
 		\end{tabular}
@@ -480,17 +485,17 @@
 	
 	\FrameTBStyle{matlab}
 	\begin{lstlisting}[style=matlabFrameTB, gobble=4]
-		% States
-		x_lon = [alpha q V_T theta];
-		x_lat = [beta phi p r];
-		
-		% Kalman gains
-		[K_lon,~,~] = LQR(A_lon(eta),B_lon(eta),Q_lon,R_lon,~);
-		[K_lat,~,~] = LQR(A_lat(eta),B_lat(eta),Q_lat,R_lat,~);
-		
+		% States: deviations from trim, augmented with integrated tracking errors
+		x_lon = [[alpha; q; V_T; theta]-x_lon_trim; int_err_lon];
+		x_lat = [[beta; phi; p; r]-x_lat_trim; int_err_lat];
+
+		% LQR gains
+		K_lon = lqr(A_lon_aug(eta),B_lon_aug(eta),Q_lon,R_lon);
+		K_lat = lqr(A_lat_aug(eta),B_lat_aug(eta),Q_lat,R_lat);
+
 		% Optimal inputs
-		u_lon = -K_lon*x_lon;
-		u_lat = -K_lat*x_lat;
+		u_lon = u_lon_trim-K_lon*x_lon;
+		u_lat = u_lat_trim-K_lat*x_lat;
 		
 		% Control surface deflection commands
 		dele_c = u_lon(1);
@@ -515,6 +520,9 @@
 			\verb+beta+ & Sideslip angle (rad) \\
 			\verb+angle_err_int+ & Angle error integration (rad$\cdot$s) \\
 			\verb+angle_err_dot+ & Angle error derivative (rad/s) \\
+			\verb+pqr+ & Body-axis angular rate vector (rad/s) \\
+			\verb+pqr_err_int+ & Angular rate error integration (rad) \\
+			\verb+pqr_err_dot+ & Angular rate error derivative (rad/s$^2$) \\
 			\verb+K_P_i,K_I_i,K_D_i+ & 3$\times$3 PID gain matrices (i=1,2) \\
 			\verb+X,Y,Z+ & Body-axis forces (N) \\
 			\verb+m+ & Mass (kg) \\
@@ -523,10 +531,12 @@
 			\verb+V_T+ & True airspeed (m/s) \\
 			\verb+I+ & 3$\times$3 inertia matrix function (kg$\cdot$m$^2$) \\
 			\verb+eta+ & Morphing parameter \\
+			\verb+rho+ & Air density (kg/m$^3$) \\
 			\verb+S+ & Planform area (m$^2$) \\
 			\verb+b+ & Span (m) \\
 			\verb+cbar+ & Mean aerodynamic chord (m) \\
 			\verb+Cl,Cm,Cn+ & Moment coefficient functions \\
+			\verb+Cl_dela+, \dots, \verb+Cn_delr+ & Control derivatives (1/rad) \\
 			\bottomrule
 		\end{tabular}
 		\caption{List of the variables in NDI.}
@@ -536,12 +546,11 @@
 	\pagebreak
 	
 	\begin{lstlisting}[style=matlabFrameTB, gobble=4]
-		% Reference angle derivatives
+		% Commanded angle rates (outer-loop PID)
 		angle_ref = [phi_ref;theta_ref;beta_ref];
 		angle = [phi;theta;beta];
 		angle_err = angle_ref-angle;
-		angle_err_dot = angle_ref_dot-angle_dot;
-		angle_ref_dot = K_P_1*angle_err+K_I_1*angle_err_int+K_D_1*angle_err_dot;
+		angle_dot_cmd = K_P_1*angle_err+K_I_1*angle_err_int+K_D_1*angle_err_dot;
 		
 		% Body-axis accelerations
 		ax = X/m - g*sin(theta);
@@ -554,15 +563,16 @@
 		w/(sqrt(u^2+w^2)) 0 -u/(sqrt(u^2+w^2))];
 		
 		% Reference angular velocity       
-		pqr_ref = inv(H)*(angle_ref_dot-...
+		pqr_ref = inv(H)*(angle_dot_cmd-...
 		[0;0;(1/(sqrt(u^2+w^2)))*((-u*v/(V_T^2)*ax+...
 		(1-(v^2)/(V_T^2))*ay-(v*w/(V_T^2))*az))];
-		
-		% Reference angular velocity derivatives
-		pqr_ref_dot = K_P_2*pqr_err+K_I_2*pqr_err_int+K_D_2*pqr_err_dot;
-		
+
+		% Commanded angular accelerations (inner-loop PID)
+		pqr_err = pqr_ref-pqr;
+		pqr_dot_cmd = K_P_2*pqr_err+K_I_2*pqr_err_int+K_D_2*pqr_err_dot;
+
 		% Required moments
-		lmn_req = I(eta)*pqr_ref + cross(pqr,I(eta)*pqr);
+		lmn_req = I(eta)*pqr_dot_cmd + cross(pqr,I(eta)*pqr);
 		
 		% Required moment coefficients
 		Cl_req = lmn_req(1)/(0.5*rho*(V_T^2)*S*b);
@@ -574,9 +584,9 @@
 		Cn_dela Cn_dele Cn_delr])*...
 		([Cl_req;Cm_req;Cn_req]-[Cl(eta);Cm(eta);Cn(eta)]);
 		
-		% Control surface deflection commands
-		dele_c = del_req(1);
-		dela_c = del_req(2);
+		% Control surface deflection commands (same order as the matrix columns)
+		dela_c = del_req(1);
+		dele_c = del_req(2);
 		delr_c = del_req(3);
 	\end{lstlisting}
 
