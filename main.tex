@@ -120,7 +120,7 @@
 	
 	모핑 항공기의 동체 좌표계에서의 상태변수 벡터는 다음과 같이 나타낼 수 있다.
 	\begin{equation}
-		X = [U \quad V \quad W \quad \phi \quad \theta \quad \psi \quad P \quad Q \quad R \quad p_N \quad p_E \quad p_D]
+		X = [U \quad V \quad W \quad \phi \quad \theta \quad \psi \quad P \quad Q \quad R \quad p_N \quad p_E \quad p_D]^T
 	\end{equation}
 	6자유도 운동방정식은 동체 좌표계에서 다음과 같이 나타낼 수 있다 \cite{stevens2015aircraft}.
 	\begin{align}
@@ -147,28 +147,28 @@
 	\begin{align}
 		x_{lon} =& \begin{bmatrix}
 			\alpha && q && V_T && \theta
-		\end{bmatrix} \\
+		\end{bmatrix}^T \\
 		u_{lon} =& \begin{bmatrix}
 			\delta_e && \delta_t
-		\end{bmatrix}
+		\end{bmatrix}^T
 	\end{align}
 	종방향 운동은 다음과 같은 선형 방정식으로 나타낼 수 있다.
 	\begin{equation}
-		x=A_{lon} x_{lon}+B_{lon} u_{lon}
+		\dot{x}_{lon}=A_{lon} x_{lon}+B_{lon} u_{lon}
 	\end{equation}
 	이때 종방향 계수 행렬들은 수치적으로 얻어진다.
 	횡방향 상태변수 벡터와 제어입력 벡터는 다음과 같이 정의된다.
 	\begin{align}
 		x_{lat} =& \begin{bmatrix}
 			\beta && \phi && p && r
-		\end{bmatrix} \\
+		\end{bmatrix}^T \\
 		u_{lat} =& \begin{bmatrix}
 			\delta_a && \delta_r
-		\end{bmatrix}
+		\end{bmatrix}^T
 	\end{align}
 	횡방향 운동은 다음과 같은 선형 방정식으로 나타낼 수 있다.
 	\begin{equation}
-		x=A_{lat} x_{lat}+B_{lat} u_{lat}
+		\dot{x}_{lat}=A_{lat} x_{lat}+B_{lat} u_{lat}
 	\end{equation}
 	이때 횡방향 계수 행렬들은 수치적으로 얻어진다.	
 	
