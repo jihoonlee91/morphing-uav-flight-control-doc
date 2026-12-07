@@ -111,7 +111,7 @@
 		m_w =& \bar{q}S\bar{c}C_m \\
 		n_w =& \bar{q}SbC_n
 	\end{align}
-	여기서 $D$, $C$, $L$은 각각 항력, 측력, 양력을, $l$, $m$, $n$은 롤축, 피치축, 요축 모멘트를, $q$는 동압을, $S$, $b$, $\bar{c}$는 각각 주익의 면적, 스팬 길이, 코드 길이를 나타낸다.
+	여기서 $D$, $C$, $L$은 각각 항력, 측력, 양력을, $l$, $m$, $n$은 롤축, 피치축, 요축 모멘트를, $\bar{q}$는 동압을, $S$, $b$, $\bar{c}$는 각각 주익의 면적, 스팬 길이, 코드 길이를 나타낸다.
 	위 식의 무차원 공기역학 계수들은 일반적으로 해석적 기법, 전산유체역학, 풍동시험, 비행시험 등을 통해 얻어지는데, 완전한 모델링을 위해서는 이러한 기법들을 다양한 비행조건(고도, 마하수 등)과 받음각 및 옆미끄럼각을 가지는 경우에 대해 폭넓게 적용해야 한다.
 	이때 모핑 항공기의 경우 형상 변화에 따른 공력계수의 변화도 반영이 되어야하므로 일반 항공기의 경우보다 시험에 소요되는 시간과 비용이 증가하게 된다.
 	본 문서에서는 적절한 공력계수 모델이 이미 주어졌다고 가정하고 수학적 모델을 도출한다.
@@ -132,13 +132,13 @@
 		\dot{\psi} =& (Q\sin\phi+R\cos\phi)/\cos\theta \\
 		\Gamma\dot{P} =& J_{xz}[J_x-J_y+J_z]PQ-[J_z(J_z-J_y)+J_{xz}^2]QR+J_zl+J_{xz}n \\
 		J_y\dot{Q} =& (J_z-J_x)PR-J_{xz}(P^2-R^2)+m \\
-		\Gamma\dot{R} =& [(J_x-J_y)J_X+J_{xz}^2]PQ-J_{xz}[J_x-J_y+J_z]QR+J_{xz}l+J_xn \\ 
+		\Gamma\dot{R} =& [(J_x-J_y)J_x+J_{xz}^2]PQ-J_{xz}[J_x-J_y+J_z]QR+J_{xz}l+J_xn \\ 
 		& \cdot \Gamma = J_xJ_z-J_{xz}^2 \nonumber \\ 
 		\dot{p}_N =& Uc\theta c\psi+V(-c\phi s\psi+s\phi s\theta c\psi)+W(s\phi s\psi+c\phi s\theta c\psi) \\
 		\dot{p}_E =& Uc\theta s\psi+V(c\phi c\psi+s\phi s\theta s\psi)+W(-s\phi c\psi+c\phi s\theta s\psi) \\
 		\dot{p}_D =& -Us\theta+Vs\phi c\theta+Wc\phi c\theta
 	\end{align}
-	여기서 $U$, $V$, $W$는 속도의 동체 좌표계 성분, $\phi$, $\theta$, $\psi$는 자세의 3-2-1 오일러 각, $P$, $Q$, $R$은 각속도의 동체 좌표계 성분, $p_N$, $p_E$, $p_D$는 위치의 NED 좌표계 성분, $X_A$, $Y_A$, $Z_A$는 공력의 동체 좌표계 성분, $X_T$, $Y_T$, $Z_T$는 추력의 동체 좌표계 성분, $\text{m}$은 질량, $g_D$는 중력가속도의 local down 방향 성분, $J_x$, $J_y$, $J_z$, $J_{xz}$는 동체 좌표계에 대해 정의된 inertia matrix의 성분이다. 이때, 비대칭 모핑으로 인해 좌우 대칭이 깨질 경우 $J_xy$ 성분의 크기가 무시할 수 없을 정도로 커질 수 있다.
+	여기서 $U$, $V$, $W$는 속도의 동체 좌표계 성분, $\phi$, $\theta$, $\psi$는 자세의 3-2-1 오일러 각, $P$, $Q$, $R$은 각속도의 동체 좌표계 성분, $p_N$, $p_E$, $p_D$는 위치의 NED 좌표계 성분, $X_A$, $Y_A$, $Z_A$는 공력의 동체 좌표계 성분, $X_T$, $Y_T$, $Z_T$는 추력의 동체 좌표계 성분, $\text{m}$은 질량, $g_D$는 중력가속도의 local down 방향 성분, $J_x$, $J_y$, $J_z$, $J_{xz}$는 동체 좌표계에 대해 정의된 inertia matrix의 성분이다. 이때, 비대칭 모핑으로 인해 좌우 대칭이 깨질 경우 $J_{xy}$ 성분의 크기가 무시할 수 없을 정도로 커질 수 있다.
 	
 	\section{Linear Model}
 	
