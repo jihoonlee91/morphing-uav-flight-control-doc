@@ -49,7 +49,7 @@
 	일반적으로 고정익 항공기를 위한 제어시스템을 설계하는 경우 사전에 정의된 운용점 근방에서 수학적 모델을 구축하고, 이를 기반으로 주어진 임무에 따라 요구되는 비행성능을 만족하도록 제어기를 설계한다.
 	그러나 모핑 항공기의 경우 변형 가능한 모든 형상에 대해 개별적으로 공력 모델을 얻고 제어기를 설계하는 데에 시간과 비용이 지나치게 많이 소요된다.
 	특히 항공기가 모핑을 하는 과정에서 나타나는 다양한 시변 효과는 동역학 모델을 시불변 시스템으로 가정하는 데서 출발하는 많은 기법들의 직접적인 적용을 어렵게 한다~\cite{seigler_analysis_2009,chakravarthy_time-varying_2012}.
-	지난 수년간 이러한 어려움을 가진 모핑 항공기 제어시스템 설계를 위해  선형시변시스템에 기반하여 제어기를 설계하거나~\cite{jiang_systematic_2015,lee_linear_2019}, 파라미터화 된 모핑 변수를 동역학 모델에 포함시키거나 외란으로 간주하여 비선형 제어기를 설계하는 방식~\cite{wu_modified_2017,lee_neural_2019,jung_disturbance_2020} 등이 제안되었다.
+	지난 수년간 이러한 어려움을 가진 모핑 항공기 제어시스템 설계를 위해 선형 파라미터 변화(linear parameter-varying, LPV) 시스템에 기반하여 제어기를 설계하거나~\cite{jiang_systematic_2015,lee_linear_2019}, 파라미터화 된 모핑 변수를 동역학 모델에 포함시키거나 외란으로 간주하여 비선형 제어기를 설계하는 방식~\cite{wu_modified_2017,lee_neural_2019,jung_disturbance_2020} 등이 제안되었다.
 	
 	\begin{figure}[h]
 		\centering
@@ -84,11 +84,12 @@
 		D &= \bar{q}SC_D \\
 		C &= \bar{q}SC_C \\
 		L &= \bar{q}SC_L \\
-		l_w &= \bar{q}SbC_l \\
-		m_w &= \bar{q}S\bar{c}C_m \\
-		n_w &= \bar{q}SbC_n
+		l &= \bar{q}SbC_l \\
+		m &= \bar{q}S\bar{c}C_m \\
+		n &= \bar{q}SbC_n
 	\end{align}
-	여기서 $D$, $C$, $L$은 각각 항력, 측력, 양력을, $l$, $m$, $n$은 롤축, 피치축, 요축 모멘트를, $\bar{q}$는 동압을, $S$, $b$, $\bar{c}$는 각각 주익의 면적, 스팬 길이, 코드 길이를 나타낸다.
+	여기서 $D$, $C$, $L$은 각각 바람 좌표계에서 정의된 항력, 측력, 양력을, $l$, $m$, $n$은 동체 좌표계의 롤축, 피치축, 요축 모멘트를, $\bar{q}$는 동압을, $S$, $b$, $\bar{c}$는 각각 주익의 면적, 스팬 길이, 코드 길이를 나타낸다.
+	모멘트 계수 $C_l$, $C_m$, $C_n$은 동체 좌표계 기준으로 주어지며, 힘 $D$, $C$, $L$은 받음각 $\alpha$와 옆미끄럼각 $\beta$로 동체 좌표계로 회전하여 다음 절의 $X_A$, $Y_A$, $Z_A$로 사용한다.
 	위 식의 무차원 공기역학 계수들은 일반적으로 해석적 기법, 전산유체역학, 풍동시험, 비행시험 등을 통해 얻어지는데, 완전한 모델링을 위해서는 이러한 기법들을 다양한 비행조건(고도, 마하수 등)과 받음각 및 옆미끄럼각을 가지는 경우에 대해 폭넓게 적용해야 한다.
 	이때 모핑 항공기의 경우 형상 변화에 따른 공력계수의 변화도 반영이 되어야 하므로 일반 항공기의 경우보다 시험에 소요되는 시간과 비용이 증가하게 된다.
 	본 문서에서는 적절한 공력계수 모델이 이미 주어졌다고 가정하고 수학적 모델을 도출한다.
@@ -102,7 +103,7 @@
 	6자유도 운동방정식은 동체 좌표계에서 다음과 같이 나타낼 수 있다 \cite{stevens2015aircraft}.
 	\begin{align}
 		\dot{U} &= RV-QW-g_D\sin\theta+(X_A+X_T)/\text{m} \\
-		\dot{V} &= -RU+PW-g_D\sin\phi+(Y_A+Y_T)/\text{m} \\
+		\dot{V} &= -RU+PW+g_D\sin\phi\cos\theta+(Y_A+Y_T)/\text{m} \\
 		\dot{W} &= QU-PV+g_D\cos\phi\cos\theta+(Z_A+Z_T)/\text{m} \\
 		\dot{\phi} &= P+\tan\theta(Q\sin\phi+R\cos\phi) \\
 		\dot{\theta} &= Q\cos\phi-R\sin\phi \\
@@ -188,30 +189,61 @@
 	\begin{equation}
 		PA+A^TP-PBR^{-1}B^TP+Q=0
 	\end{equation}
-	위의 식은 다음과 같은 Lyapunov 방정식을 푸는 것과 같다.
+	$K=R^{-1}B^TP$일 때 위의 식은 다음과 같은 Lyapunov 방정식과 같다.
 	\begin{equation}
 		PS+S^TP=-Q-K^TRK
 	\end{equation}
-	여기서 $S=A-BK$이고, 방정식을 풀어 $P$와 제어이득 $K$를 차례로 계산할 수 있다.
+	여기서 $S=A-BK$이다.
+	따라서 $K$를 고정한 채 위 Lyapunov 방정식을 풀어 $P$를 구하고, $K=R^{-1}B^TP$로 제어이득을 갱신하는 과정을 반복하면 $P$가 Riccati 방정식의 해로 수렴한다(Kleinman 반복법~\cite{kleinman_iterative_1968}).
+	이때 초기 제어이득은 $A-BK$를 안정하게 만드는 값이어야 한다.
 	결과적으로 다음과 같은 형태의 최적 제어입력을 도출할 수 있다.
 	\begin{equation}
 		u(t)=-Kx(t)=-R^{-1}B^TPx(t)
 	\end{equation}
+
+	위 제어입력은 상태를 0으로 보내는 조정기(regulator)이므로, Fig.~\ref{fig:lqr}의 명령을 추종하기 위해 추종 오차의 적분을 상태변수에 추가한다~\cite{lee_flight_2017}.
+	종방향은 속력과 피치각, 횡방향은 옆미끄럼각과 롤각의 오차 적분값 $x_I$를 사용하며, 이때 $x$와 $u$는 트림 상태에 대한 편차이다.
+	\begin{equation}
+		\begin{bmatrix}
+			\dot{x} \\ \dot{x}_I
+		\end{bmatrix}
+		=
+		\begin{bmatrix}
+			A & 0 \\ C & 0
+		\end{bmatrix}
+		\begin{bmatrix}
+			x \\ x_I
+		\end{bmatrix}
+		+
+		\begin{bmatrix}
+			B \\ 0
+		\end{bmatrix}
+		u
+		-
+		\begin{bmatrix}
+			0 \\ I
+		\end{bmatrix}
+		r
+	\end{equation}
+	여기서 $C$는 추종할 상태변수를 고르는 행렬, $r$은 명령이다.
+	확장된 시스템에 대해 같은 방법으로 제어이득을 구하면 $u=-K_x x-K_I x_I$가 되고, 실제 제어입력은 여기에 트림 제어입력을 더한 값이다.
 	
 	\section{Application to Morphing Aircraft}
 	
-	LQR 기법의 성능을 검증하기 위해 가변스팬 모핑 항공기의 자세제어 시뮬레이션을 수행하였다.
-	먼저 최소스팬 모델에 대해 설계된 제어기를 이용해 최소스팬 상태의 모핑 항공기의 피치업 기동을 수행하였으며, Fig.~\ref{fig:pitching}에서와 같이 피치각 10도 계단 명령을 잘 추종하는 것을 볼 수 있다.
-	다음으로 최소스팬 모델에 대해 설계된 제어기를 이용해 최대스팬 상태의 모핑 항공기의 롤링 기동을 수행하였으며, Fig.~\ref{fig:rolling}에서와 같이 롤각 20도 계단 명령을 잘 추종하는 것을 볼 수 있다.
-	
+	LQR 기법의 성능을 검증하기 위해 가변스팬 모핑 무인기(최소스팬 1.7~m, 최대스팬 2.8~m)의 자세제어 시뮬레이션을 속력 16~m/s, 고도 150~m 조건에서 수행하였다~\cite{lee_flight_2017}.
+	시뮬레이션에는 구동기 동역학과 포화를 고려하였고, 가중행렬 $Q$, $R$은 모두 단위행렬로 두었다.
+	Fig.~\ref{fig:pitching}과 \ref{fig:rolling}에서 Data 1과 Data 3은 각각 최소스팬과 최대스팬 모델에 모핑을 고려한 제어기를 적용한 경우이고, Data 2는 최대스팬 모델에 모핑을 고려하지 않은 제어기를 적용한 경우이다.
+	피치업 기동(Fig.~\ref{fig:pitching})에서는 세 경우 모두 피치각 10도 계단 명령을 잘 추종하여 제어 성능에 유의미한 차이가 없지만, 트림을 이루는 엘리베이터 타각은 스팬에 따라 크게 달라진다.
+	롤 기동(Fig.~\ref{fig:rolling})에서는 세 경우 모두 롤각 20도 계단 명령을 추종하지만, 에일러론과 러더 타각이 크게 달라 롤축 기동성이 크게 변함을 볼 수 있다.
+
 	\begin{figure}[h]
 		\centering
 		\includegraphics[width=0.55\textwidth]{./resources/pdf/pitching.png}
-		\caption{Pitching maneuver.}
+		\caption{Pitching maneuver. Data 1 and 3: controllers designed with morphing taken into account, applied to the minimum- and maximum-span models; Data 2: controller designed without morphing, applied to the maximum-span model~\cite{lee_flight_2017}.}
 		\label{fig:pitching}
 		\centering
 		\includegraphics[width=0.55\textwidth]{./resources/pdf/rolling.png}
-		\caption{Rolling maneuver.}
+		\caption{Rolling maneuver. Curves as in Fig.~\ref{fig:pitching}~\cite{lee_flight_2017}.}
 		\label{fig:rolling}
 	\end{figure}
 	
@@ -220,7 +252,7 @@
 	
 	\chapter{Nonlinear Dynamic Inversion}
 	
-	비행제어기 설계시 고려되는 대표적인 비선형 제어방법으로는 비선형 동적 모델역변환 제어(nonlinear dynamic inversion, NDI)기법이 있다. 비선형 동적 모델역변환 제어 기법은 적절한 비선형좌표변환을 이용하여 주어진 비행동역학을 새로운 좌표계에서 표현한 후 제어입력을 설계하는 제어 방식으로, 설계되는 제어 입력은 비선형 비행동역학을 상쇄하는 항과 시스템을 안정화 시키는 새로운 제어항으로 구성된다. 비선형 동적 모델역변환 제어를 이용할 경우 상태공간 전체에서 유효한 성능을 보이는 비행 제어기를 설계할 수 있다는 점이 장점이다. 그러나 비선형 동적 모델역변환 제어기법이 잘 동작하기 위해서는 높은 정확도의 비행동역학 모델 정보가 요구되며 비행동역학 모델의 정확도가 낮으면 비선형 동적 모델역변환 제어기법의 성능이 저하되고 경우에 따라서는 제어기의 안전성마저도 보장되지 않을 수 있다는 것이 비선형 동적 모델역변환 제어기법의 잘 알려진 단점이다.
+	비행제어기 설계시 고려되는 대표적인 비선형 제어방법으로는 비선형 동적 모델역변환 제어(nonlinear dynamic inversion, NDI)기법이 있다. 비선형 동적 모델역변환 제어 기법은 적절한 비선형좌표변환을 이용하여 주어진 비행동역학을 새로운 좌표계에서 표현한 후 제어입력을 설계하는 제어 방식으로, 설계되는 제어 입력은 비선형 비행동역학을 상쇄하는 항과 시스템을 안정화 시키는 새로운 제어항으로 구성된다. 비선형 동적 모델역변환 제어를 이용할 경우 상태공간 전체에서 유효한 성능을 보이는 비행 제어기를 설계할 수 있다는 점이 장점이다. 그러나 비선형 동적 모델역변환 제어기법이 잘 동작하기 위해서는 높은 정확도의 비행동역학 모델 정보가 요구되며 비행동역학 모델의 정확도가 낮으면 비선형 동적 모델역변환 제어기법의 성능이 저하되고 경우에 따라서는 제어기의 안정성마저도 보장되지 않을 수 있다는 것이 비선형 동적 모델역변환 제어기법의 잘 알려진 단점이다.
 	
 	\section{General Theory of NDI}
 	
@@ -298,12 +330,12 @@
 	
 	\section{Application to Longitudinal Control for Aircraft}
 	
-	이제 비선형 동적 모델역변환 제어기법을 항공기의 종방향운동 제어에 적용하기 위해 다음과 같은 항공기 종방향 운동방정식을 고려하자.
+	이제 비선형 동적 모델역변환 제어기법을 항공기의 종방향운동 제어에 적용하기 위해 다음과 같은 항공기 종방향 운동방정식을 고려하자~\cite{jung_disturbance_2020}.
 	\begin{equation}
-		\dot{V}_{T} = \frac{T\cos{\alpha}-D}{m} - \frac{\mu\sin{\gamma}}{r^{2}}
+		\dot{V}_{T} = \frac{T\cos{\alpha}-D}{\text{m}} - g_D\sin{\gamma}
 	\end{equation}
 	\begin{equation}
-		\dot{\gamma} = \frac{L+T\sin{\alpha}}{mV_{T}} - \frac{(\mu-rV_{T}^{2})\cos{\gamma}}{r^{2}V_{T}}
+		\dot{\gamma} = \frac{L+T\sin{\alpha}}{\text{m}V_{T}} - \frac{g_D\cos{\gamma}}{V_{T}}
 	\end{equation}
 	\begin{equation}
 		\dot{h} = V_{T}\sin{\gamma}
@@ -312,8 +344,10 @@
 		\dot{\alpha} = q-\dot{\gamma}
 	\end{equation}
 	\begin{equation}
-		\dot{q} = \frac{M_{yy}}{J_{yy}}
+		\dot{q} = \frac{m}{J_{y}}
 	\end{equation}
+	여기서 $V_T$, $\gamma$, $h$, $\alpha$, $q$는 각각 속력, 비행경로각, 고도, 받음각, 피치 각속도이고, $T$는 추력, $\text{m}$은 질량, $m$은 피치축 모멘트, $J_y$는 피치축 관성모멘트로 2장과 같다.
+	\cite{Wang2000}의 극초음속 비행체 모델은 구형 지구 중력($\mu/r^2$)을 쓰지만, 저속 무인기인 본 문서의 대상에는 2장과 같이 평평한 지구와 일정한 중력가속도 $g_D$를 가정한다.
 	한편, 제어하고자 하는 성능 출력을 $V_{T}$와 $h$로 정의하면, 전체 시스템을 안정화 하기 위한 상대차수 조건(Eq.~\eqref{Eq:rela_deg_full})이 잘 정의되기 위해 다음과 같은 2차 엔진 동역학 모델이 추가적으로 고려될 필요가 있다.
 	\begin{equation}
 		\delta\ddot{T} = k_{1}\delta\dot{T} + k_{2}\delta T + k_{3}\delta T_{\text{com}}
@@ -369,6 +403,7 @@
 	보다 구체적인 수식은 \cite{Wang2000}을 참조한다. 더 나아가 종방향운동뿐 아니라 일반적인 항공기의 6자유도 운동방정식에 time scale 분리를 적용한 비선형 동적 모델역변환 제어기법에 대한 내용은 \cite{Snell1992}을 참고한다. \par
 	
 	NDI 기반 제어시스템의 성능을 검증하기 위해 가변스팬 모핑 항공기에 대해 수치 시뮬레이션을 수행하였다.
+	Fig.~\ref{fig:highgturn_trj}--\ref{fig:pushover}는 \cite{lee_neural_2019}의 시뮬레이션 결과이다.
 	먼저 Fig.~\ref{fig:highgturn_trj}, \ref{fig:highgturn1}, \ref{fig:highgturn2}에서는 최소스팬 상태에서는 모핑 항공기가 실속에 빠지지만 비행 중에 적절히 형상을 변형하는 경우 실속에 빠지는 것을 막을 수 있음을 확인할 수 있다.
 	다음으로 Fig.~\ref{fig:pushover_trj}, \ref{fig:pushover}에서 최소 및 최대스팬 상태의 모핑 항공기에 대해 설계된 제어기가 잘 작동함을 확인할 수 있다.
 	
