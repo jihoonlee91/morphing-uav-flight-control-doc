@@ -69,13 +69,13 @@ latexmk -c                 # cleans up auxiliary files
 
 **Overleaf:** import the repository and compile `main.tex` with pdfLaTeX.
 
-To run the same checks as CI, add `-Werror`: `latexmk -pdf -Werror main.tex` exits with an error when a reference or citation is undefined or a label is defined twice. CI also fails if Biber logs a warning for `references.bib`.
+To run the same checks as CI, add `-Werror`: `latexmk -pdf -Werror main.tex` exits with an error when a reference or citation is undefined or a label is defined twice. CI also fails if Biber logs an error for `references.bib`; Biber warnings are shown as annotations.
 
 ## Continuous integration
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | every pull request; pushes to `main` | Builds with `latexmk -Werror`. Fails on LaTeX errors, unresolved or duplicate references and citations, and Biber warnings. Uploads the PDF as a run artifact. |
+| [`ci.yml`](.github/workflows/ci.yml) | every pull request; pushes to `main` | Builds with `latexmk -Werror`. Fails on LaTeX errors, unresolved or duplicate references and citations, and Biber errors (Biber warnings are annotated). Uploads the PDF as a run artifact. |
 | [`pdf.yml`](.github/workflows/pdf.yml) | pushes to `main` that change the TeX sources | Rebuilds the PDF and replaces `morphing-fcs-design.pdf` in release v1.0. |
 
 ## Repository layout
