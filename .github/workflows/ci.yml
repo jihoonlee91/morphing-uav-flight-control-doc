@@ -1,0 +1,51 @@
+name: CI
+
+# Builds the document on every pull request and on pushes to main, and fails
+# if LaTeX reports an error, an undefined or duplicated reference or citation,
+# or if Biber reports a problem in references.bib. The built PDF is attached to
+# the run as an artifact. Publishing to the v1.0 release stays in pdf.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same action and TeX Live image as the release build in pdf.yml.
+      # -Werror makes latexmk exit non-zero on undefined or multiply defined
+      # references and citations after the last pass.
+      - uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode -Werror
+
+      - name: Check the Biber log
+        run: |
+          if grep -E 'WARN|ERROR' main.blg; then
+            echo "::error file=resources/bib/references.bib::Biber reported the problems above"
+            exit 1
+          fi
+
+      - name: Rename the PDF
+        run: cp main.pdf morphing-fcs-design.pdf
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morphing-fcs-design-pdf
+          path: morphing-fcs-design.pdf
+          retention-days: 14
+          if-no-files-found: error
